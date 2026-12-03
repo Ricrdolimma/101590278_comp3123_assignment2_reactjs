@@ -2,7 +2,13 @@ node_modules/
 .env
 .env.*
 !.env.example
-logs/*.log
+
+**/logs/*.log
+**/uploads/*
+!**/uploads/.gitkeep
+**/dist/
 coverage/
+
 .DS_Store
 .idea/
+*.zip
