@@ -16,6 +16,16 @@ const app = express()
 const PORT = process.env.PORT || 8081
 const corsOrigin = process.env.CORS_ORIGIN
 
+const { uploadsDirectory } = require("./utils/profilePictures")
+app.use("/uploads", express.static(uploadsDirectory, {
+    dotfiles: "deny",
+    index: false,
+    setHeaders: (response) => {
+        response.setHeader("Cross-Origin-Resource-Policy", "cross-origin")
+        response.setHeader("X-Content-Type-Options", "nosniff")
+    }
+}))
+
 // Check required configuration before starting the application.
 if (!process.env.MONGODB_URI) {
     console.error("MONGODB_URI is missing from the environment")
@@ -84,6 +94,36 @@ app.use((error, request, response, next) => {
     if (error.type === "entity.parse.failed") {
         return response.status(400).json({
             error: "Malformed JSON"
+        })
+    }
+
+    if (error.name === "MulterError") {
+        if (error.code === "LIMIT_FILE_SIZE") {
+            return response.status(413).json({
+                error: "Profile picture must be 2 MB or smaller."
+            })
+        }
+
+        return response.status(400).json({
+            error: "Invalid upload. Use one file named profile_picture and the employee fields."
+        })
+    }
+
+    if (error.status === 400) {
+        return response.status(400).json({
+            error: error.message
+        })
+    }
+
+    if (error.status === 404) {
+        return response.status(404).json({
+            error: "Resource not found"
+        })
+    }
+
+    if (error.type === "entity.too.large") {
+        return response.status(413).json({
+            error: "Request is too large."
         })
     }
 
