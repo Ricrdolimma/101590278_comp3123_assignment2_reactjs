@@ -3,6 +3,7 @@ import { useAuth } from "./auth/AuthContext"
 import ProtectedRoute from "./auth/ProtectedRoute"
 import AuthPage from "./pages/AuthPage"
 import EmployeeList from "./pages/EmployeeList"
+import AddEmployee from "./pages/AddEmployee"
 import "./App.css"
 
 export default function App() {
@@ -30,6 +31,7 @@ export default function App() {
                 <Route path="/signup" element={<AuthPage key="signup" signup />} />
                 <Route element={<ProtectedRoute />}>
                     <Route path="/employees" element={<EmployeeList />} />
+                    <Route path="/employees/add" element={<AddEmployee />} />
                 </Route>
                 <Route path="*" element={<main className="page"><div className="panel empty-state">
                     <h1>Page not found</h1><p className="muted">Check the address or return to your workspace.</p>

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react"
+import { Link, useLocation } from "react-router-dom"
 import api from "../api/client"
 import { errorMessage } from "../api/errorMessage"
 
 export default function EmployeeList() {
+    const location = useLocation()
     const [employees, setEmployees] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
@@ -33,10 +35,14 @@ export default function EmployeeList() {
 
     return (
         <main className="page">
-            <div className="page-heading">
-                <h1>Employees</h1>
-                <p className="muted">Employee records in your workspace.</p>
+            <div className="page-heading heading-actions">
+                <div>
+                    <h1>Employees</h1>
+                    <p className="muted">Employee records in your workspace.</p>
+                </div>
+                <Link className="button primary" to="/employees/add">Add employee</Link>
             </div>
+            {location.state?.success && <p className="notice success" role="status">{location.state.success}</p>}
             {loading ? <p className="panel" role="status">Loading employees…</p>
                 : error ? <div className="panel"><p className="notice error" role="alert">{error}</p>
                     <button className="button" onClick={retry}>Try again</button></div>
