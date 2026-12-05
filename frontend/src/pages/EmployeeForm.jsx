@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate, useParams } from "react-router-dom"
 import api from "../api/client"
 import { errorMessage } from "../api/errorMessage"
+import { useEmployee } from "../hooks/useEmployee"
 
 const fields = [
     { name: "first_name", label: "First name", type: "text" },
@@ -13,11 +14,34 @@ const fields = [
     { name: "date_of_joining", label: "Date of joining", type: "date" }
 ]
 
-export default function AddEmployee() {
+export default function EmployeeFormPage({ edit = false }) {
+    const { id } = useParams()
+    const { employee, loading, error, retry } = useEmployee(edit ? id : null)
+
+    if (edit && loading) {
+        return <main className="page"><p className="panel" role="status">Loading employee…</p></main>
+    }
+
+    if (edit && error) {
+        return <main className="page"><Link className="back-link" to="/employees">Back to employees</Link>
+            <div className="panel"><p className="notice error" role="alert">{error}</p>
+                <button className="button" onClick={retry}>Try again</button></div></main>
+    }
+
+    return <EmployeeForm key={edit ? id : "new"} employee={edit ? employee : null} />
+}
+
+function EmployeeForm({ employee }) {
+    const editing = Boolean(employee)
     const navigate = useNavigate()
     const [values, setValues] = useState({
-        first_name: "", last_name: "", email: "", position: "",
-        department: "", salary: "", date_of_joining: ""
+        first_name: employee?.first_name ?? "",
+        last_name: employee?.last_name ?? "",
+        email: employee?.email ?? "",
+        position: employee?.position ?? "",
+        department: employee?.department ?? "",
+        salary: employee ? String(employee.salary) : "",
+        date_of_joining: employee?.date_of_joining?.slice(0, 10) ?? ""
     })
     const [picture, setPicture] = useState(null)
     const [preview, setPreview] = useState("")
@@ -104,10 +128,15 @@ export default function AddEmployee() {
             }
             if (picture) data.append("profile_picture", picture)
 
-            await api.post("/api/v1/emp/employees", data)
-            navigate("/employees", {
+            if (editing) {
+                await api.put(`/api/v1/emp/employees/${employee._id}`, data)
+            } else {
+                await api.post("/api/v1/emp/employees", data)
+            }
+
+            navigate(editing ? `/employees/${employee._id}` : "/employees", {
                 replace: true,
-                state: { success: "Employee added successfully." }
+                state: { success: editing ? "Employee updated successfully." : "Employee added successfully." }
             })
         } catch (error) {
             setFailure(errorMessage(error))
@@ -120,8 +149,8 @@ export default function AddEmployee() {
         <main className="page form-page">
             <Link className="back-link" to="/employees">Back to employees</Link>
             <div className="page-heading">
-                <h1>Add employee</h1>
-                <p className="muted">Enter the employee’s details. A profile picture is optional.</p>
+                <h1>{editing ? "Edit employee" : "Add employee"}</h1>
+                <p className="muted">{editing ? "Update the details or choose a replacement picture." : "Enter the employee’s details. A profile picture is optional."}</p>
             </div>
             <form className="panel employee-form" onSubmit={submit} noValidate>
                 {failure && <p className="notice error" role="alert">{failure}</p>}
@@ -146,18 +175,19 @@ export default function AddEmployee() {
                                 accept="image/jpeg,image/png,image/webp" onChange={choosePicture}
                                 aria-invalid={Boolean(pictureError)}
                                 aria-describedby={pictureError ? "picture-help picture-error" : "picture-help"} />
-                            <p id="picture-help" className="field-hint picture-hint">JPEG, PNG or WebP. Maximum 2 MB.</p>
+                            <p id="picture-help" className="field-hint picture-hint">JPEG, PNG or WebP. Maximum 2 MB. {editing && "Leave unselected to keep the current picture."}</p>
                             {pictureError && <p id="picture-error" className="field-error" role="alert">{pictureError}</p>}
                         </div>
-                        {preview && <figure className="picture-preview">
-                            <img src={preview} alt="Selected employee profile preview" />
-                            <figcaption>Picture preview</figcaption>
+                        {(preview || employee?.profile_picture) && <figure className="picture-preview">
+                            <img src={preview || new URL(employee.profile_picture, api.defaults.baseURL).href}
+                                alt={preview ? "Selected employee profile preview" : "Current employee profile picture"} />
+                            <figcaption>{preview ? "Picture preview" : "Current picture"}</figcaption>
                         </figure>}
                     </div>
                     <div className="form-actions">
                         <button className="button" type="button" disabled={pending} onClick={() => navigate("/employees")}>Cancel</button>
                         <button className="button primary" type="submit" disabled={pending}>
-                            {pending ? "Saving…" : "Add employee"}
+                            {pending ? "Saving…" : editing ? "Save changes" : "Add employee"}
                         </button>
                     </div>
                 </fieldset>

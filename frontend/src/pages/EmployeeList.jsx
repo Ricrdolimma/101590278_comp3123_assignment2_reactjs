@@ -51,7 +51,7 @@ export default function EmployeeList() {
                         : <div className="table-container"><table>
                             <caption className="sr-only">Your employees</caption>
                             <thead><tr><th scope="col">Employee</th><th scope="col">Position</th>
-                                <th scope="col">Department</th><th scope="col">Salary</th><th scope="col">Joined</th></tr></thead>
+                                <th scope="col">Department</th><th scope="col">Salary</th><th scope="col">Joined</th><th scope="col">Actions</th></tr></thead>
                             <tbody>{employees.map((employee) => <tr key={employee._id}>
                                 <td><div className="employee-name">
                                     {employee.profile_picture ? <img className="avatar" src={new URL(employee.profile_picture, api.defaults.baseURL).href} alt="" />
@@ -61,6 +61,10 @@ export default function EmployeeList() {
                                 <td>{employee.position}</td><td>{employee.department}</td>
                                 <td>{new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(employee.salary)}</td>
                                 <td>{new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(employee.date_of_joining))}</td>
+                                <td><div className="row-actions">
+                                    <Link className="button" to={`/employees/${employee._id}`} aria-label={`View ${employee.first_name} ${employee.last_name}`}>View</Link>
+                                    <Link className="button" to={`/employees/${employee._id}/edit`} aria-label={`Edit ${employee.first_name} ${employee.last_name}`}>Edit</Link>
+                                </div></td>
                             </tr>)}</tbody>
                         </table></div>}
         </main>
