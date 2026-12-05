@@ -86,3 +86,12 @@ td { padding: 20px; border-top: 1px solid #e8ede9; }
     .detail-grid { grid-template-columns: 1fr; }
     .detail-profile { flex-direction: column; align-items: flex-start; }
 }
+
+.button.danger { border-color: #e2bcb6; color: #9a302b; }
+.button.danger:hover { background: #fff1ef; }
+.button.danger-solid { background: #a9362d; color: white; border-color: #a9362d; }
+.button.danger-solid:hover { background: #86261f; }
+.confirmation-dialog { max-width: 480px; width: calc(100% - 40px); padding: 28px; border: 1px solid #dfe7e1; border-radius: 14px; color: #172c30; box-shadow: 0 24px 80px #10261c40; }
+.confirmation-dialog::backdrop { background: #14261d70; }
+.confirmation-dialog h2 { font-size: 1.4rem; }
+.confirmation-dialog > p { line-height: 1.7; color: #62736c; }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 import api from "../api/client"
 import { errorMessage } from "../api/errorMessage"
+import DeleteEmployeeButton from "../components/DeleteEmployeeButton"
 
 export default function EmployeeList() {
     const location = useLocation()
@@ -9,11 +10,13 @@ export default function EmployeeList() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
     const [reload, setReload] = useState(0)
+    const [success, setSuccess] = useState("")
 
     useEffect(() => {
         const controller = new AbortController()
         api.get("/api/v1/emp/employees", { signal: controller.signal })
             .then(({ data }) => {
+                if (controller.signal.aborted) return
                 if (!Array.isArray(data.employees)) throw new Error("Invalid employee response")
                 setEmployees(data.employees)
             })
@@ -33,6 +36,11 @@ export default function EmployeeList() {
         setReload((value) => value + 1)
     }
 
+    function handleDeleted(id) {
+        setEmployees((current) => current.filter((employee) => employee._id !== id))
+        setSuccess("Employee deleted successfully.")
+    }
+
     return (
         <main className="page">
             <div className="page-heading heading-actions">
@@ -42,7 +50,7 @@ export default function EmployeeList() {
                 </div>
                 <Link className="button primary" to="/employees/add">Add employee</Link>
             </div>
-            {location.state?.success && <p className="notice success" role="status">{location.state.success}</p>}
+            {(success || location.state?.success) && <p className="notice success" role="status">{success || location.state.success}</p>}
             {loading ? <p className="panel" role="status">Loading employees…</p>
                 : error ? <div className="panel"><p className="notice error" role="alert">{error}</p>
                     <button className="button" onClick={retry}>Try again</button></div>
@@ -64,6 +72,7 @@ export default function EmployeeList() {
                                 <td><div className="row-actions">
                                     <Link className="button" to={`/employees/${employee._id}`} aria-label={`View ${employee.first_name} ${employee.last_name}`}>View</Link>
                                     <Link className="button" to={`/employees/${employee._id}/edit`} aria-label={`Edit ${employee.first_name} ${employee.last_name}`}>Edit</Link>
+                                    <DeleteEmployeeButton employee={employee} onDeleted={handleDeleted} />
                                 </div></td>
                             </tr>)}</tbody>
                         </table></div>}

@@ -26,7 +26,7 @@ export default function App() {
                         : <><Link to="/login">Log in</Link><Link className="button" to="/signup">Create account</Link></>}
                 </nav>
             </header>
-            <Routes>
+            <Routes key={token ?? "guest"}>
                 <Route path="/" element={<Navigate to={token ? "/employees" : "/login"} replace />} />
                 <Route path="/login" element={<AuthPage key="login" />} />
                 <Route path="/signup" element={<AuthPage key="signup" signup />} />

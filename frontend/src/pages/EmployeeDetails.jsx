@@ -1,9 +1,11 @@
-import { Link, useLocation, useParams } from "react-router-dom"
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom"
 import api from "../api/client"
 import { useEmployee } from "../hooks/useEmployee"
+import DeleteEmployeeButton from "../components/DeleteEmployeeButton"
 
 export default function EmployeeDetails() {
     const { id } = useParams()
+    const navigate = useNavigate()
     const location = useLocation()
     const { employee, loading, error, retry } = useEmployee(id)
 
@@ -34,7 +36,13 @@ export default function EmployeeDetails() {
             <Link className="back-link" to="/employees">Back to employees</Link>
             <div className="page-heading heading-actions">
                 <h1>Employee details</h1>
-                <Link className="button primary" to={`/employees/${id}/edit`}>Edit employee</Link>
+                <div className="row-actions">
+                    <Link className="button primary" to={`/employees/${id}/edit`}>Edit employee</Link>
+                    <DeleteEmployeeButton employee={employee} onDeleted={() => navigate("/employees", {
+                        replace: true,
+                        state: { success: "Employee deleted successfully." }
+                    })} />
+                </div>
             </div>
             {location.state?.success && <p className="notice success" role="status">{location.state.success}</p>}
             <section className="panel" aria-label="Employee details">
