@@ -10,11 +10,17 @@ export default function EmployeeList() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
     const [reload, setReload] = useState(0)
-    const [success, setSuccess] = useState("")
+    const [success, setSuccess] = useState(location.state?.success ?? "")
+    const [filters, setFilters] = useState({ department: "", position: "" })
+    const [searchQuery, setSearchQuery] = useState("")
+    const [searchError, setSearchError] = useState("")
 
     useEffect(() => {
         const controller = new AbortController()
-        api.get("/api/v1/emp/employees", { signal: controller.signal })
+        const endpoint = searchQuery
+            ? `/api/v1/emp/employees/search?${searchQuery}`
+            : "/api/v1/emp/employees"
+        api.get(endpoint, { signal: controller.signal })
             .then(({ data }) => {
                 if (controller.signal.aborted) return
                 if (!Array.isArray(data.employees)) throw new Error("Invalid employee response")
@@ -28,12 +34,47 @@ export default function EmployeeList() {
             })
 
         return () => controller.abort()
-    }, [reload])
+    }, [reload, searchQuery])
 
     function retry() {
         setLoading(true)
         setError("")
         setReload((value) => value + 1)
+    }
+
+    function changeFilter(event) {
+        const { name, value } = event.target
+        setFilters((current) => ({ ...current, [name]: value }))
+        setSearchError("")
+    }
+
+    function submitSearch(event) {
+        event.preventDefault()
+        const query = new URLSearchParams()
+
+        for (const name of ["department", "position"]) {
+            const value = filters[name].trim()
+            if (value.length > 100) {
+                setSearchError("Search terms must be 100 characters or fewer.")
+                return
+            }
+            if (value) query.set(name, value)
+        }
+
+        setSearchError("")
+        setSuccess("")
+        setLoading(true)
+        setError("")
+        setSearchQuery(query.toString())
+        setReload((value) => value + 1)
+    }
+
+    function clearSearch() {
+        setFilters({ department: "", position: "" })
+        setSearchQuery("")
+        setSearchError("")
+        setSuccess("")
+        retry()
     }
 
     function handleDeleted(id) {
@@ -50,12 +91,34 @@ export default function EmployeeList() {
                 </div>
                 <Link className="button primary" to="/employees/add">Add employee</Link>
             </div>
-            {(success || location.state?.success) && <p className="notice success" role="status">{success || location.state.success}</p>}
+            {success && <p className="notice success" role="status">{success}</p>}
+            <form className="panel search-form" role="search" aria-label="Employee search" onSubmit={submitSearch} noValidate>
+                <div className="search-fields">
+                    <div className="field">
+                        <label htmlFor="search-department">Department</label>
+                        <input id="search-department" name="department" value={filters.department}
+                            onChange={changeFilter} placeholder="Search department" aria-describedby={searchError ? "search-error" : undefined} />
+                    </div>
+                    <div className="field">
+                        <label htmlFor="search-position">Position</label>
+                        <input id="search-position" name="position" value={filters.position}
+                            onChange={changeFilter} placeholder="Search position" aria-describedby={searchError ? "search-error" : undefined} />
+                    </div>
+                    <div className="search-actions">
+                        <button className="button primary" type="submit" disabled={loading}>Search employees</button>
+                        <button className="button" type="button" onClick={clearSearch}>Clear</button>
+                    </div>
+                </div>
+                {searchError && <p className="field-error" role="alert" id="search-error">{searchError}</p>}
+            </form>
+            {searchQuery && !loading && !error && <p className="search-summary" role="status">
+                {employees.length} {employees.length === 1 ? "employee matches" : "employees match"} your search.
+            </p>}
             {loading ? <p className="panel" role="status">Loading employees…</p>
                 : error ? <div className="panel"><p className="notice error" role="alert">{error}</p>
                     <button className="button" onClick={retry}>Try again</button></div>
-                    : employees.length === 0 ? <div className="panel empty-state"><h2>No employees yet</h2>
-                        <p className="muted">Your employee records will appear here.</p></div>
+                    : employees.length === 0 ? <div className="panel empty-state"><h2>{searchQuery ? "No matching employees" : "No employees yet"}</h2>
+                        <p className="muted">{searchQuery ? "Try another department or position, or clear the search." : "Your employee records will appear here."}</p></div>
                         : <div className="table-container"><table>
                             <caption className="sr-only">Your employees</caption>
                             <thead><tr><th scope="col">Employee</th><th scope="col">Position</th>

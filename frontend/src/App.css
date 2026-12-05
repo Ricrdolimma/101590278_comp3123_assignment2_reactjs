@@ -95,3 +95,13 @@ td { padding: 20px; border-top: 1px solid #e8ede9; }
 .confirmation-dialog::backdrop { background: #14261d70; }
 .confirmation-dialog h2 { font-size: 1.4rem; }
 .confirmation-dialog > p { line-height: 1.7; color: #62736c; }
+
+.search-form { margin-bottom: 24px; padding: 22px; }
+.search-fields { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
+.search-fields .field { flex: 1; min-width: 180px; margin-bottom: 0; }
+.search-actions { display: flex; gap: 10px; min-height: 46px; }
+.search-summary { color: #53665b; font-size: .9rem; margin: 0 0 18px; }
+@media (max-width: 540px) {
+    .search-fields .field { flex-basis: 100%; }
+    .search-actions { width: 100%; }
+}
